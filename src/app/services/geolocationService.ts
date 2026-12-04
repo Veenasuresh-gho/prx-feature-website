@@ -1,6 +1,4 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
 
 export interface FullLocation {
   latitude: number;
@@ -12,16 +10,33 @@ export interface FullLocation {
   postalCode?: string;
 }
 
+declare var google: any;
+
 @Injectable({
   providedIn: 'root'
 })
 export class GeolocationService {
 
-  private API_KEY = 'AIzaSyBVJlf7uveW3SMtwbytBoKhJluwxserCzA';
-
-  constructor(private http: HttpClient) {}
+  waitForGoogle(timeoutMs = 10000): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const start = Date.now();
+      const check = () => {
+        if (typeof google !== 'undefined' && google.maps?.Geocoder) {
+          resolve();
+          return;
+        }
+        if (Date.now() - start > timeoutMs) {
+          reject(new Error('Google Maps not loaded'));
+          return;
+        }
+        setTimeout(check, 100);
+      };
+      check();
+    });
+  }
 
   async getFullLocation(): Promise<FullLocation> {
+    await this.waitForGoogle();
     const coords = await this.getCurrentPosition();
     const details = await this.reverseGeocode(coords.latitude, coords.longitude);
 
@@ -35,46 +50,42 @@ export class GeolocationService {
   private getCurrentPosition(): Promise<{ latitude: number; longitude: number }> {
     return new Promise((resolve, reject) => {
       if (!navigator.geolocation) {
-        reject('Geolocation not supported');
+        reject(new Error('Geolocation not supported'));
         return;
       }
 
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          resolve({
-            latitude: pos.coords.latitude,
-            longitude: pos.coords.longitude
-          });
-        },
+        (pos) => resolve({
+          latitude: pos.coords.latitude,
+          longitude: pos.coords.longitude
+        }),
         (err) => reject(err),
-        {
-          enableHighAccuracy: true
-        }
+        { enableHighAccuracy: true, timeout: 15000 }
       );
     });
   }
 
-  private async reverseGeocode(lat: number, lng: number): Promise<any> {
-    const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${this.API_KEY}`;
+  private reverseGeocode(lat: number, lng: number): Promise<any> {
+    return new Promise((resolve, reject) => {
+      const geocoder = new google.maps.Geocoder();
+      geocoder.geocode({ location: { lat, lng } }, (results: any, status: string) => {
+        if (status !== 'OK' || !results?.length) {
+          reject(new Error('Geocode failed: ' + status));
+          return;
+        }
 
-    const res: any = await firstValueFrom(this.http.get(url));
+        const result = results[0];
+        const get = (type: string) =>
+          result.address_components.find((c: any) => c.types.includes(type))?.long_name || '';
 
-    if (!res.results || res.results.length === 0) {
-      throw new Error('No address found');
-    }
-
-    const result = res.results[0];
-    const components = result.address_components;
-
-    const get = (type: string) =>
-      components.find((c: any) => c.types.includes(type))?.long_name || '';
-
-    return {
-      address: result.formatted_address,
-      city: get('locality') || get('administrative_area_level_2'),
-      state: get('administrative_area_level_1'),
-      country: get('country'),
-      postalCode: get('postal_code')
-    };
+        resolve({
+          address: result.formatted_address,
+          city: get('locality') || get('administrative_area_level_2'),
+          state: get('administrative_area_level_1'),
+          country: get('country'),
+          postalCode: get('postal_code')
+        });
+      });
+    });
   }
 }

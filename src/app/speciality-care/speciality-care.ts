@@ -6,13 +6,15 @@ import {
   ViewChild,
   ElementRef,
   inject,
-  HostListener
+  HostListener,
+  NgZone
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { tags } from '../model/ghomodel';
 import { GHOService } from '../services/ghoServices';
 
+import { GeolocationService } from '../services/geolocationService';
 declare var google: any;
 
 @Component({
@@ -25,6 +27,9 @@ declare var google: any;
 })
 export class SpecialityCare implements AfterViewInit, OnInit {
   @HostListener('document:click', ['$event'])
+  private geo = inject(GeolocationService);
+  private zone = inject(NgZone);
+
   handleOutsideClick(event: MouseEvent) {
     if (!(event.target as HTMLElement).closest('.sf')) {
       this.showSuggestions = false;
@@ -107,7 +112,8 @@ export class SpecialityCare implements AfterViewInit, OnInit {
           this.renderMobile();
         }
       },
-      error: () => {
+      error: (e) => {
+        console.error('Conditions API failed:', e);
         this.isLoadingConditions = false;
       }
     });
@@ -121,7 +127,7 @@ export class SpecialityCare implements AfterViewInit, OnInit {
     });
 
     window.location.href =
-      `https://portal.prx.care/en/schedule-appointment?${params.toString()}`;
+      `https://portal.prx.care/schedule-appointment?${params.toString()}`;
   }
 
   get isSearchEnabled(): boolean {
@@ -148,7 +154,8 @@ export class SpecialityCare implements AfterViewInit, OnInit {
           this.showDoctorSuggestions = false;
         }
       },
-      error: () => {
+      error: (e) => {
+        console.error('Doctors API failed:', e);
         this.isLoadingDoctors = false;
         this.filteredDoctors = [];
         this.showDoctorSuggestions = false;
@@ -237,7 +244,7 @@ export class SpecialityCare implements AfterViewInit, OnInit {
       });
 
       window.location.href =
-        `https://portal.prx.care/en/schedule-appointment?${params.toString()}`;
+        `https://portal.prx.care/schedule-appointment?${params.toString()}`;
     };
 
     this.getConditionList();
@@ -257,12 +264,35 @@ export class SpecialityCare implements AfterViewInit, OnInit {
     }
   }
 
-  ngAfterViewInit(): void {
+  async ngAfterViewInit(): Promise<void> {
     this.renderDesktop();
     this.renderMobile();
 
-    if (typeof google !== 'undefined') {
+    try {
+      await this.geo.waitForGoogle();
       this.initAutocomplete();
+    } catch (e) {
+      console.warn('Google Maps not available:', e);
+    }
+
+    if (!this.selectedLocation?.city) {
+      this.loadCurrentLocation();
+    }
+  }
+  async loadCurrentLocation(): Promise<void> {
+    try {
+      const loc = await this.geo.getFullLocation();
+      this.zone.run(() => {
+        this.selectedLocation = {
+          city: loc.city, state: loc.state, country: loc.country,
+          latitude: loc.latitude, longitude: loc.longitude
+        };
+        sessionStorage.setItem('userLocation', JSON.stringify(this.selectedLocation));
+        this.doctorList = [];
+        this.filteredDoctors = [];
+      });
+    } catch (err) {
+      console.warn('Could not get current location', err);
     }
   }
 
@@ -401,46 +431,24 @@ export class SpecialityCare implements AfterViewInit, OnInit {
   }
 
   doSearch(): void {
-
-    if (this.selectedDoctor) {
-
-      if (this.selectedDoctor.Entity === 'Doctor') {
-        const slug = this.selectedDoctor.ID;
-        this.resetFields();
-        window.location.href =
-          `https://portal.prx.care/en/schedule-appointment/${slug}`;
-        return;
+    const searchData = {
+      type: this.selectedDoctor ? this.selectedDoctor.Entity : 'Speciality',
+      doctor: this.selectedDoctor
+        ? { id: this.selectedDoctor.ID, name: this.selectedDoctor.Name, entity: this.selectedDoctor.Entity }
+        : null,
+      speciality: this.selectedCondition
+        ? { id: this.selectedCondition.SpecialtyID, name: this.selectedCondition.SpecialtyName }
+        : null,
+      location: {
+        city: this.selectedLocation?.city || '',
+        state: this.selectedLocation?.state || '',
+        latitude: this.selectedLocation?.latitude,
+        longitude: this.selectedLocation?.longitude
       }
+    };
 
-      if (this.selectedDoctor.Entity === 'Hospital') {
-        const params = new URLSearchParams({
-          tenantId: this.selectedDoctor.ID,
-          tenantIdAlt: this.selectedDoctor.ID
-        });
-
-        this.resetFields();
-        window.location.href =
-          `https://portal.prx.care/en/hospital?${params.toString()}`;
-        return;
-      }
-    }
-
-    if (this.selectedCondition) {
-      const params = new URLSearchParams({
-        tenantId: this.selectedCondition.SpecialtyID,
-        type: 'Speciality',
-        name: this.selectedCondition.SpecialtyName
-      });
-
-      this.resetFields();
-      window.location.href =
-        `https://portal.prx.care/en/schedule-appointment?${params.toString()}`;
-      return;
-    }
-
-    this.resetFields();
     window.location.href =
-      `https://portal.prx.care/en/schedule-appointment`;
+      `https://portal.prx.care/auth/sign-in?search=${encodeURIComponent(JSON.stringify(searchData))}`;
   }
 
   private resetFields(): void {

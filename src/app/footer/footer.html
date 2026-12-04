@@ -1,156 +1,281 @@
 <footer class="footer">
+
   <!-- Newsletter Section -->
   <div class="newsletter-section">
-  <div class="newsletter-content">
-    <h3 class="newsletter-title">Subscribe to Our Newsletter</h3>
 
-    <p class="newsletter-subtitle">
-      Get the latest updates and healthcare news delivered to your inbox.
-    </p>
+    <div class="newsletter-content">
 
-    <div class="newsletter-form">
-      <input
-        type="email"
-        class="newsletter-input"
-        placeholder="Enter your email"
-        [(ngModel)]="email"
-      />
+      <h3 class="newsletter-title">
+        Subscribe to Our Newsletter
+      </h3>
 
-      <button
-        class="subscribe-btn"
-        (click)="handleSubscribe()"
-        [disabled]="loading"
-      >
-        {{ loading ? 'Subscribing...' : 'Subscribe' }}
-      </button>
+      <p class="newsletter-subtitle">
+        Get the latest updates and healthcare news delivered to your inbox.
+      </p>
+
+      <div class="newsletter-form">
+
+        <input type="email" class="newsletter-input" placeholder="Enter your email" [(ngModel)]="email" />
+
+        <button class="subscribe-btn" (click)="handleSubscribe()" [disabled]="loading">
+          {{ loading ? 'Subscribing...' : 'Subscribe' }}
+        </button>
+
+      </div>
+
     </div>
   </div>
-</div>
-
-  <!-- Links Section -->
   <div class="links-section">
     <div class="links-container">
-
-      <!-- For Hospitals -->
       <div class="link-group">
         <h4 class="link-group-title">For Hospitals</h4>
         <ul class="link-list">
           <li>
-            <a href="https://hospital-dashboard.prx.care/dashboard" target="_blank" class="footer-link">
+            <a href="https://hospital-dashboard.prx.care/dashboard" class="footer-link"
+              (click)="navigateExternal($event, 'https://hospital-dashboard.prx.care/dashboard')">
+
               Hospital Login
               <span class="external-icon">&#x2197;</span>
             </a>
           </li>
           <li>
-            <a href="https://lab.prx.care/auth/login" target="_blank" class="footer-link">
+            <a href="https://lab.prx.care/auth/login" class="footer-link"
+              (click)="navigateExternal($event, 'https://lab.prx.care/auth/login')">
               Lab Login
               <span class="external-icon">&#x2197;</span>
             </a>
           </li>
         </ul>
       </div>
-
       <!-- Company -->
       <div class="link-group">
-        <h4 class="link-group-title">Company</h4>
+
+        <h4 class="link-group-title">
+          Company
+        </h4>
+
         <ul class="link-list">
-          <li><a href="https://portal.prx.care/en/about" class="footer-link">About Us</a></li>
-          <li><a href="https://portal.prx.care/en/contact" class="footer-link">Contact</a></li>
-          <li><a href="privacy-policy" class="footer-link">Privacy Policy</a></li>
-          <li><a href="shipping-policy" class="footer-link">Shipping Policy</a></li>
-          <li><a href="cancellation-policy" class="footer-link">Cancellation Policy</a></li>
-          <li><a href="terms-and-conditions" class="footer-link">Terms Of Use</a></li>
-          <li><a href="https://portal.prx.care/en/careers" class="footer-link">Careers</a></li>
+
+          <li>
+            <a href="https://portal.prx.care/about" class="footer-link"
+              (click)="navigateExternal($event, 'https://portal.prx.care/about')">
+              About Us
+            </a>
+          </li>
+
+          <li>
+            <a href="https://portal.prx.care/contact" class="footer-link"
+              (click)="navigateExternal($event, 'https://portal.prx.care/contact')">
+              Contact
+            </a>
+          </li>
+
+          <li>
+            <a routerLink="/privacy-policy" class="footer-link">
+              Privacy Policy
+            </a>
+          </li>
+
+          <li>
+            <a routerLink="/shipping-policy" class="footer-link">
+              Shipping Policy
+            </a>
+          </li>
+
+          <li>
+            <a routerLink="/cancellation-policy" class="footer-link">
+              Cancellation Policy
+            </a>
+          </li>
+
+          <li>
+            <a routerLink="/terms-and-conditions" class="footer-link">
+              Terms Of Use
+            </a>
+          </li>
+
+          <li>
+            <a href="https://portal.prx.care/careers" class="footer-link"
+              (click)="navigateExternal($event, 'https://portal.prx.care/careers')">
+              Careers
+            </a>
+          </li>
+
         </ul>
       </div>
+
 
       <!-- Services -->
       <div class="link-group">
-        <h4 class="link-group-title">Services</h4>
+
+        <h4 class="link-group-title">
+          Services
+        </h4>
+
         <ul class="link-list">
-          <li><a href="https://portal.prx.care" class="footer-link">Book Appointment</a></li>
+
+          <li>
+            <a href="https://portal.prx.care" class="footer-link"
+              (click)="navigateExternal($event, 'https://portal.prx.care')">
+              Book Appointment
+            </a>
+          </li>
+
         </ul>
       </div>
 
+
       <!-- ABDM -->
+      @if (countryService.isIndia()) {
+
       <div class="link-group">
-        <h4 class="link-group-title">Ayushman Bharath Digital Mission (ABDM)</h4>
+
+        <h4 class="link-group-title">
+          Ayushman Bharath Digital Mission (ABDM)
+        </h4>
+
         <ul class="link-list">
-          <li><a href="https://portal.prx.care/en/ayushman-bharath-digital-mission" class="footer-link">View All ABDM
-              Services</a></li>
           <li>
-            <a href="https://abdm.gov.in/" target="_blank" class="footer-link">
-              ABDM Website
-              <span class="external-icon">&#x2197;</span>
+            <a href="https://portal.prx.care/en/ayushman-bharath-digital-mission" class="footer-link"
+              (click)="navigateExternal($event, 'https://portal.prx.care/en/ayushman-bharath-digital-mission')">
+              View All ABDM Services
             </a>
           </li>
+
+          <li>
+            <a href="https://abdm.gov.in/" class="footer-link"
+              (click)="navigateExternal($event, 'https://abdm.gov.in/')">
+              ABDM Website
+            </a>
+          </li>
+
         </ul>
       </div>
+
+      }
 
     </div>
   </div>
 
+
   <!-- Brand & App Section -->
   <div class="brand-section">
+
+    <!-- Brand Left -->
     <div class="brand-left">
-      <!-- Logo -->
+
       <div class="brand-logo">
         <img src="/PRx-Logo.png" alt="prx-logo">
       </div>
 
-      <p class="brand-tagline"><em>Empowering your healthcare journey with<br>innovative solutions.</em></p>
+      <p class="brand-tagline">
+        <em>
+          Empowering your healthcare journey with<br>
+          innovative solutions.
+        </em>
+      </p>
 
       <div class="social-section">
-        <span class="social-label">Follow us on</span>
+
+        <span class="social-label">
+          Follow us on
+        </span>
+
         <div class="social-icons">
+
           <img src="/linkedin.png" alt="linkedin-icon">
+
         </div>
+
       </div>
     </div>
 
+
+    <!-- Brand Right -->
     <div class="brand-right">
+
       <div class="app-qr-section">
+
+        <!-- QR Codes -->
         <div class="qr-pair">
+
           <div class="qr-placeholder">
             <img src="/playstore-qr.png" alt="playstore qr code">
           </div>
+
           <div class="qr-placeholder">
             <img src="/appstore-qr.png" alt="appstore qr code">
           </div>
+
         </div>
 
+
+        <!-- Store Badges -->
         <div class="store-badges">
-          <a href="https://play.google.com/store/apps/details?id=prx.care.patient_journey"
-            class="store-badge google-play" target="_blank">
+
+          <!-- Google Play -->
+          <a href="https://play.google.com/store/apps/details?id=prx.care.patient_journey" target="_blank"
+            rel="noopener noreferrer" class="store-badge google-play">
+
             <img src="/playstore.svg" alt="playstore-icon">
-            <div class="badge-text">
-              <span class="badge-sub">GET IT ON</span>
-              <span class="badge-main">Google Play</span>
-            </div>
-          </a>
-          <a href="https://apps.apple.com/in/app/prx-care/id6739527531" class="store-badge app-store" target="_blank">
-            <img src="/apple-icon.svg" alt="appstore-icon">
 
             <div class="badge-text">
-              <span class="badge-sub">Download on the</span>
-              <span class="badge-main">App Store</span>
+
+              <span class="badge-sub">
+                GET IT ON
+              </span>
+
+              <span class="badge-main">
+                Google Play
+              </span>
+
+            </div>
+
+          </a>
+
+
+          <a href="https://apps.apple.com/in/app/prx-care/id6739527531" target="_blank" rel="noopener noreferrer"
+            class="store-badge app-store">
+            <img src="/apple-icon.svg" alt="appstore-icon">
+            <div class="badge-text">
+              <span class="badge-sub">
+                Download on the
+              </span>
+              <span class="badge-main">
+                App Store
+              </span>
             </div>
           </a>
         </div>
-
       </div>
     </div>
   </div>
-
-  <!-- Bottom Bar -->
   <div class="bottom-bar">
-    <span class="copyright">&copy; 2026 PRX.care. All Rights Reserved.</span>
+    <span class="copyright">
+      &copy; 2026 PRX.care. All Rights Reserved.
+    </span>
     <div class="contact-info">
-      <a href="mailto:support@prx.care" class="contact-link">support&#64;prx.care</a>
+      <a href="mailto:support@prx.care" class="contact-link">
+        support&#64;prx.care
+      </a>
       <span class="separator">|</span>
-      <a href="tel:+914844524780" class="contact-link">+(91) 4844524780</a>
-      <a href="tel:+919995441220" class="contact-link">+(91) 9995441220</a>
+      @if (countryService.isIndia()) {
+      <a href="tel:+914844524780" class="contact-link">
+        +(91) 4844524780
+      </a>
+      <a href="tel:+919995441220" class="contact-link">
+        +(91) 9995441220
+      </a>
+      }
+      @if (countryService.isUS()) {
+      <a href="tel:+17313648087" class="contact-link">
+        +1 731 364 8087
+      </a>
+      <a href="tel:+17134029573" class="contact-link">
+        +1 713 402 9573
+      </a>
+
+      }
     </div>
   </div>
-
 </footer>
