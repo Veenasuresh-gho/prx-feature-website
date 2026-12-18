@@ -27,11 +27,25 @@ declare var google: any;
 })
 export class SpecialityCare implements AfterViewInit, OnInit {
   @HostListener('document:click', ['$event'])
+  // private geo = inject(GeolocationService);
+  // private zone = inject(NgZone);
+
+  // handleOutsideClick(event: MouseEvent) {
+  //   if (!(event.target as HTMLElement).closest('.sf')) {
+  //     this.showSuggestions = false;
+  //     this.showDoctorSuggestions = false;
+  //     this.closeLocationDropdown();
+  //   }
+  // }
+
   private geo = inject(GeolocationService);
   private zone = inject(NgZone);
 
-  handleOutsideClick(event: MouseEvent) {
-    if (!(event.target as HTMLElement).closest('.sf')) {
+  @HostListener('document:click', ['$event'])
+  handleOutsideClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+
+    if (!target.closest('.sf')) {
       this.showSuggestions = false;
       this.showDoctorSuggestions = false;
       this.closeLocationDropdown();
