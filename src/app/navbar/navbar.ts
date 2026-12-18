@@ -122,4 +122,5 @@ export class Navbar implements OnInit {
     onEscape(): void {
         this.closeAll();
     }
+    
 }
